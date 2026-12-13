@@ -1,2 +1,41 @@
 package com.example.vidyasetu.core.datastore
 
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
+import com.example.vidyasetu.core.common.AppConstants
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = AppConstants.Storage.USER_PREFERENCES_NAME)
+
+/**
+ * Hilt module that provides singleton instances of [DataStore]<[Preferences]>
+ * and binds [UserPreferencesRepositoryImp] to [UserPreferencesRepository].
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataStoreModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindUserPreferencesRepository(
+        impl: UserPreferencesRepositoryImp
+    ): UserPreferencesRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun providePreferencesDataStore(
+            @ApplicationContext context: Context
+        ): DataStore<Preferences> {
+            return context.dataStore
+        }
+    }
+}
